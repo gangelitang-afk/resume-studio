@@ -32,7 +32,7 @@ FILES = (
     *(f"examples/{code}_{kind}.yaml" for code in IDENTITIES for kind in ("profile", "variant")),
     "scripts/resume_data.py", "scripts/resume_studio_cli.py", "scripts/export_docx.py",
     "scripts/interview_prep.py", "scripts/lint_resume.py", "scripts/privacy_check.py",
-    "tests/test_studio.py", "tests/test_privacy.py", "tests/test_release.py",
+    "tests/test_radar_contract.py", "tests/test_studio.py", "tests/test_privacy.py", "tests/test_release.py",
     "templates/interview_card.html.j2",
     *(f"templates/{style}/resume.html.j2" for style in (
         "tech_minimal", "data_dashboard", "jp_shokumu", "kr_toss", "na_serif")),

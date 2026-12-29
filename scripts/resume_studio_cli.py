@@ -285,9 +285,18 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_version(bundle):
+    # Legacy lists and unversioned dictionaries remain valid.
+    if isinstance(bundle, dict) and "schema_version" in bundle:
+        version = bundle["schema_version"]
+        if type(version) is not int or version != 1:
+            raise ValueError("Unsupported job-radar schema_version")
+
+
 def cmd_import_job_radar(args: argparse.Namespace) -> int:
     nom_path = Path(args.nominations).resolve()
     nominations = json.loads(nom_path.read_text(encoding="utf-8-sig"))
+    check_version(nominations)
     if isinstance(nominations, dict):
         nominations = nominations.get("candidates", nominations.get("items", nominations.get("nominations")))
     if not isinstance(nominations, list):
@@ -300,6 +309,7 @@ def cmd_import_job_radar(args: argparse.Namespace) -> int:
     if args.judgments:
         jud_path = Path(args.judgments).resolve()
         j_data = json.loads(jud_path.read_text(encoding="utf-8-sig"))
+        check_version(j_data)
         if isinstance(j_data, dict):
             j_data = j_data.get("judgments", j_data)
         if isinstance(j_data, list):
@@ -437,8 +447,22 @@ def cmd_build(args: argparse.Namespace) -> int:
         })
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    report_path = out_dir / "qa_report.json"
-    report_path.write_text(json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Keep the original latest-build path and an independent per-variant copy.
+    import hashlib
+    identity = str(variant_path.resolve()).encode("utf-8")
+    tag = hashlib.sha256(identity).hexdigest()[:16]
+    serialized = json.dumps(reports, ensure_ascii=False, indent=2)
+    for name in (f"qa_report.{tag}.json", "qa_report.json"):
+        pending = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=out_dir,
+                                             delete=False) as stream:
+                pending = Path(stream.name)
+                stream.write(serialized)
+            pending.replace(out_dir / name)
+        finally:
+            if pending:
+                pending.unlink(missing_ok=True)
 
     failed = [r for r in reports if not r.get("passed", True)]
     return 1 if failed else 0
