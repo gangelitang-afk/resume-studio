@@ -1,0 +1,35 @@
+variant_id: us_analytics
+output_basename: Sample_Analytics
+profile: us_profile.yaml
+target_role: Lead Product Analyst
+target_company: Demo Ridge
+education_position: bottom
+one_page_role_bullets:
+  lead: [activation, retention, quality]
+summary:
+  - head: Product strategy
+    body: I help subscription teams decide which changes to ship. My work spans onboarding, renewal and the measurement systems behind both.
+  - head: Team leadership
+    body: I manage **two analysts** and run experiment reviews with product managers. Each proposal names a decision owner and a stop condition before launch.
+interview_notes:
+  jd_focus: [Activation, Experiment design, People management]
+  metric_audit:
+    - metric: 41% → 49%
+      source: Spring 2025 · 12,400 trials. Seven-day activation rose by eight percentage points. The test measured first use, not paid conversion.
+    - metric: +3 pp
+      source: Q3 2025 · Monthly accounts only. Compare 90-day retention with the holdout. Keep annual renewals out of the denominator.
+    - metric: 45 minutes
+      source: 2024 · Median time to detect a broken event across six teams, down from two days. Repair time was tracked separately.
+  questions:
+    - question: What did you personally own?
+      cue: I defined activation and analyzed the test. Design built the sample workspace. Engineering assigned trials to each group.
+    - question: Why start with imports?
+      cue: The funnel showed a drop at setup. I would walk through the alternative explanations and the event checks we ran first.
+    - question: Would you ship to every segment?
+      cue: Check the lift by acquisition channel and watch for weaker downstream conversion before expanding the rollout.
+    - question: How did you handle the attribution error?
+      cue: Show the duplicate referral rule, the finance reconciliation and the forecast correction. Avoid claiming savings.
+    - question: How large was your team?
+      cue: Two direct reports since March 2023. The six teams using the event checklist were partners, not reporting lines.
+  known_gaps:
+    - No annual-plan test. Explain how a longer observation window would change the design before projecting any lift.

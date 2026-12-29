@@ -1,0 +1,21 @@
+variant_id: br_ops
+output_basename: Exemplo_Operacoes
+profile: br_profile.yaml
+target_role: Gerente de Operações
+show_kpis: true
+education_position: bottom
+one_page_role_bullets:
+  ops: [dispatch, cost, team]
+summary:
+  - head: Operação de ponta a ponta
+    one_page: Identifico gargalos entre a separação do pedido e o atendimento pós-venda.
+    body: Acompanho o pedido da separação à entrega. Uso os motivos de recontato para escolher o que corrigir primeiro.
+  - head: Gestão de custos
+    one_page: Comparo tarifas e prazos por região para negociar contratos de transporte.
+    body: Comparo rotas, tarifas e prazos por região para negociar contratos com as transportadoras.
+  - head: Rotina de gestão
+    one_page: Traduzo metas mensais em decisões de escala com os líderes de turno.
+    body: Transformo metas mensais em decisões de escala e capacidade com os responsáveis de cada turno.
+  - head: Análise de dados
+    one_page: Confiro os indicadores em SQL e Power BI com as áreas financeira e comercial.
+    body: Uso SQL e Power BI para conferir os indicadores da operação com as áreas financeira e comercial.

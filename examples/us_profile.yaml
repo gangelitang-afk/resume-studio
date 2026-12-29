@@ -1,0 +1,57 @@
+# Fictional US example. No contact details.
+locale: en-US
+person:
+  name: "Sample Candidate"
+  location: Portland, OR
+  experience_years: 8 years in product analytics
+  education:
+    summary: B.S. in Applied Mathematics, Example Valley College · 2018
+roles:
+  - id: lead
+    company: Example Harbor
+    title: Lead Product Analyst
+    period: Mar 2023 – Present
+    scope_tag: Subscription products · Two analysts reporting directly
+    bullets:
+      - id: activation
+        head: First-week activation
+        body: Traced abandonment to a mandatory import step. Partnered with design to test a sample workspace across **12,400 trials**. Seven-day activation rose from **41% to 49%** in the spring 2025 experiment.
+      - id: retention
+        head: Retention
+        body: Split annual and monthly cohorts to isolate the effect of a billing change. A renewal reminder lifted 90-day retention by **3 percentage points** for monthly accounts in Q3 2025.
+      - id: quality
+        head: Measurement quality
+        body: Added event contracts to the release checklist. In 2024, the median time to detect a broken event fell from **two days to 45 minutes** across six product teams.
+  - id: senior
+    company: Example Harbor
+    title: Senior Data Analyst
+    period: Jun 2020 – Feb 2023
+    scope_tag: Growth analytics · Individual contributor
+    bullets:
+      - id: funnel
+        head: Acquisition
+        body: Rebuilt channel attribution in SQL and reconciled spend with finance. Found duplicate referrals behind **14%** of reported signups in Q2 2022 and corrected the forecast.
+      - id: experiments
+        head: Experiment design
+        body: Introduced a shared review for sample size, exposure windows and guardrail metrics. Helped four teams retire **11** overlapping tests before the 2022 holiday season.
+  - id: junior
+    company: Demo Bay Press
+    title: Data Analyst
+    period: Jul 2018 – May 2020
+    scope_tag: Reader research · Individual contributor
+    bullets:
+      - id: editorial
+        head: Reader behavior
+        body: Combined newsletter and web events in a daily cohort report. Editors used it to move the welcome series to day one, lifting repeat visits from **22% to 27%** in 2019.
+      - id: access
+        head: Self-service reporting
+        body: Taught editors to filter by acquisition source and publication date. Cut recurring requests from **30 to 12 per month** by the end of 2019.
+spotlight:
+  title: Methods & tools
+  common_items:
+    - head: Analysis
+      body: SQL, Python, dbt and cohort analysis. Built reusable checks for late events, duplicate identities and inconsistent time zones.
+    - head: Decision support
+      body: Experiment design, holdout analysis and written decision records for product, design and finance leads.
+guardrails:
+  required_terms: ["12,400", "49%", "Lead Product Analyst"]

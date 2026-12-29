@@ -1,0 +1,51 @@
+# 100% 虚构脱敏岗位装配单示例
+variant_id: "demo_saas_cs_director"
+output_basename: "Demo_示例科技_客户成功与交付负责人"
+profile: "demo_profile.yaml"
+
+target_role: "客户成功与企业交付负责人"
+target_company: "示例科技"
+honors_profile: "default"
+show_kpis: true
+education_position: "header"
+
+kpis:
+  - "arr_managed"
+  - "ndr_rate"
+  - "cycle_cut"
+  - "team_size"
+
+summary:
+  - head: "客户续约管理"
+    body: "8年企业服务与交付实战，直管**15人**团队统筹3.2亿ARR客户盘，擅长通过健康度预警与高管复盘拉动续约与增购。"
+    one_page: "从实施顾问成长为交付负责人，擅长结合产品使用数据与客户访谈，判断续约风险并安排团队跟进。"
+  - head: "交付流程设计"
+    body: "拒绝人海堆砌交付，通过模块化配置与自动化脚本将交付周期压缩**57%**，并把头部客户共性诉求转化为高毛利增值模块。"
+    one_page: "把客户反复提出的定制需求整理成可复用的实施模块，联合产品和研发团队缩短新客户上线时间。"
+  - head: "一线实施底座与数据驱动复盘"
+    body: "兼具ERP一线交付功底与全局经营视角，善于利用AI与自动化脚本穿透工单数据，提前识别流失风险并推动跨部门协同。"
+  - head: "高危客群攻坚与现金流意识"
+    body: "具备复杂大客挽回与商务谈判历练，既重客户体验与NPS口碑，也紧盯回款周期与人均交付人效。"
+
+one_page_role_bullets:
+  cloud_director_2023: ["ndr_and_org", "delivery_automation", "commercial_upsell"]
+  saas_lead_2020: ["key_account_turnaround", "renewal_ops"]
+  erp_consultant_2018: ["erp_delivery"]
+
+spotlight_items:
+  - head: "大客户健康度评分卡与自动预警体系"
+    body: "基于登录频次、核心模块活跃度、工单响应时长与高管互动4维指标构建客户健康度评分卡，将流失预警窗口提前至续约前120天，实现高危客户全量前置干预。"
+    one_page_body: "构建4维客户健康度评分卡，将流失预警提前至续约前120天，支撑高危客户前置干预。"
+
+interview_notes:
+  jd_focus:
+    - "中大型企业客户留存（NDR/续约率）"
+    - "交付标准化与人均人效提升"
+    - "跨产研推动商业化增购"
+  known_gaps:
+    - "如目标公司侧重海外SaaS交付，需坦诚说明以国内中大型政企/制造客户为主，强调标准化交付方法论可迁移"
+  metric_audit:
+    - metric: "NDR 118% / 续约率 93%"
+      source: "2023–2025年核心中大型客群实绩口径（420+客户）"
+    - metric: "交付周期 21→9天"
+      source: "标准SaaS模块实施周期，不含深度定制二开项目"

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ person.name }} - {{ target_role }}</title>
+<style>
+  {{ font_face_css | safe }}
+
+  :root {
+    --d: {{ density }};
+    --ink: #000000;
+    --ink-sub: #222222;
+    --ink-muted: #444444;
+    --accent: {{ palette.accent }};
+    --rule: {{ palette.accent if palette.name != 'mono' else '#000000' }};
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: {{ '13.5mm 15mm 14.5mm 15mm' if length == '2page' else '9.5mm 13mm 9.5mm 13mm' }};
+    {% if length == '2page' %}
+    @bottom-left {
+      content: {{ (person.name ~ " · " ~ target_role) | tojson }};
+      font-family: "ResumeSerifLatin", "ResumeSerif", "Songti SC", serif;
+      font-size: 7.5pt;
+      color: #666666;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "ResumeSerifLatin", serif;
+      font-size: 7.8pt;
+      color: #444444;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    {% endif %}
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #FFFFFF;
+    font-family: "ResumeSerifLatin", "ResumeSerif", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.mode-2page {
+    font-size: calc(10.05pt * var(--d));
+    line-height: calc(1.72 * var(--d));
+  }
+
+  body.mode-1page {
+    font-size: calc(8.95pt * var(--d));
+    line-height: calc(1.53 * var(--d));
+  }
+
+  /* Centered masthead */
+  .header {
+    text-align: center;
+    padding-bottom: calc(9pt * var(--d));
+    margin-bottom: calc(11pt * var(--d));
+    border-bottom: 1.4pt solid var(--rule);
+  }
+  body.mode-1page .header {
+    padding-bottom: calc(6pt * var(--d));
+    margin-bottom: calc(7.5pt * var(--d));
+  }
+
+  .name {
+    font-size: 22pt;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--ink);
+    margin: 0 0 4pt 0;
+    line-height: 1.15;
+  }
+  body.mode-1page .name {
+    font-size: 19pt;
+    margin-bottom: 2.5pt;
+  }
+
+  .target {
+    font-size: 10.6pt;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 3.5pt;
+  }
+  body.mode-1page .target {
+    font-size: 9.5pt;
+    margin-bottom: 2pt;
+  }
+
+  .meta {
+    font-size: 8.5pt;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+  body.mode-1page .meta {
+    font-size: 7.9pt;
+    line-height: 1.42;
+  }
+  .sep {
+    margin: 0 5pt;
+    color: #666666;
+  }
+
+  /* ── Optional KPI Strip (OFF by default; only shown if show_kpis: true) ── */
+  .kpi-line {
+    display: grid;
+    grid-template-columns: repeat({{ kpis | length }}, 1fr);
+    border-bottom: 0.8pt solid var(--rule);
+    padding: 0 0 calc(7pt * var(--d)) 0;
+    margin-bottom: calc(11pt * var(--d));
+    text-align: center;
+  }
+  .kpi-cell { border-right: 0.5pt solid #BBBBBB; padding: 0 4pt; }
+  .kpi-cell:last-child { border-right: none; }
+  .kpi-v { font-size: 11.8pt; font-weight: 700; color: var(--ink); line-height: 1.2; white-space: nowrap; }
+  .kpi-l { font-size: 7.5pt; color: var(--ink-muted); margin-top: 1.5pt; }
+
+  /* ── Section Rules ── */
+  .section {
+    margin-bottom: calc(13pt * var(--d));
+  }
+  body.mode-1page .section {
+    margin-bottom: calc(8pt * var(--d));
+  }
+
+  h2 {
+    font-size: 10.9pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    border-bottom: 0.85pt solid var(--rule);
+    margin: 0 0 calc(7pt * var(--d)) 0;
+    padding-bottom: 2pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page h2 {
+    font-size: 9.7pt;
+    margin-bottom: calc(4.5pt * var(--d));
+  }
+
+  h2 .en {
+    font-size: 7.7pt;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: #555555;
+  }
+  body.mode-1page h2 .en {
+    font-size: 7.0pt;
+  }
+
+  /* ── Roles ── */
+  .role {
+    margin-bottom: calc(11.5pt * var(--d));
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.mode-1page .role {
+    margin-bottom: calc(6.8pt * var(--d));
+    break-inside: auto;
+  }
+  .role:last-child { margin-bottom: 0; }
+
+  .role-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12pt;
+    font-weight: 700;
+    font-size: calc(10.1pt * var(--d));
+    color: var(--ink);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .role-top > span:last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 9.0pt;
+  }
+  body.mode-1page .role-top {
+    font-size: calc(9.1pt * var(--d));
+  }
+
+  .role-sub {
+    display: flex;
+    justify-content: space-between;
+    font-style: italic;
+    font-size: 8.5pt;
+    color: #333333;
+    margin: 1pt 0 calc(4.5pt * var(--d)) 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page .role-sub {
+    display: none;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 13.5pt;
+  }
+  body.mode-1page ul {
+    padding-left: 11.5pt;
+  }
+  li {
+    margin-bottom: calc(6pt * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page li {
+    margin-bottom: calc(3.4pt * var(--d));
+  }
+  li:last-child { margin-bottom: 0; }
+
+  b, strong.metric {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .inline-line {
+    font-size: calc(8.5pt * var(--d));
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+  /* Keep short CJK fragments with the preceding line in Chromium print. */
+  li {
+    text-wrap: balance;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  body { overflow-wrap: anywhere; }
+  .name, .target, .kpi-val, .k-val, .kpi-v { white-space: normal; }
+  .header-right, .contact-grid, .contacts { max-width: 52%; }
+  html:lang(ko) body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; word-break: keep-all; }
+  html:lang(ja) body { font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; }
+  html:is(:lang(en), :lang(pt)) :is(.en, .section-en) { display: none; }
+  html:lang(en) .name, html:lang(pt) .name { letter-spacing: .02em; }
+  html:lang(en) li, html:lang(pt) li { text-wrap: pretty; }
+</style>
+</head>
+<body class="mode-{{ length }}">
+
+  <header class="header">
+    <h1 class="name">{{ person.name }}</h1>
+    <div class="target">{{ target_role }}</div>
+    <div class="meta">
+      {{ [person.phone, person.email, person.location, person.age, person.experience_years, person.website] | select | join('   |   ') }}
+      {% if education_position == 'header' and person.education %}<br>{{ person.education.summary }}{% endif %}
+    </div>
+  </header>
+
+  {% if show_kpis and kpis %}
+  <section class="kpi-line">
+    {% for k in kpis %}
+    <div class="kpi-cell">
+      <div class="kpi-v">{{ k.value }}{{ k.unit }}</div>
+      <div class="kpi-l">{{ k.label }}</div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if summary %}
+  <section class="section">
+    <h2>{{ labels.summary }} <span class="en">EXECUTIVE SUMMARY</span></h2>
+    <ul>
+      {% for item in summary %}
+      <li><b>{{ item.head }}{{ labels.separator }}</b>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <h2>{{ labels.experience }} <span class="en">EXPERIENCE</span></h2>
+    {% for role in roles %}
+    <div class="role">
+      <div class="role-top">
+        <span>{{ role.company }} · {{ role.title }}</span>
+        <span>{{ role.period }}</span>
+      </div>
+      {% if role.scope_tag %}
+      <div class="role-sub"><span>{{ role.scope_tag }}</span><span></span></div>
+      {% endif %}
+      <ul>
+        {% for b in role.bullets %}
+        <li><b>{{ b.head }}{{ labels.separator }}</b>{{ b.body | safe }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% if spotlight.enabled and spotlight.bullets %}
+  <section class="section avoid-break">
+    <h2>{{ spotlight.title }} <span class="en">{{ spotlight.en_title | upper }}</span></h2>
+    <ul>
+      {% for item in spotlight.bullets %}
+      <li><b>{{ item.head }}{{ labels.separator }}</b>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if education_position == 'bottom' and person.education %}
+  <section class="section avoid-break">
+    <h2>{{ labels.education }} <span class="en">EDUCATION</span></h2>
+    <div class="inline-line">{{ person.education.summary }}</div>
+  </section>
+  {% endif %}
+
+  {% if honors.enabled %}
+  <section class="section avoid-break" style="margin-bottom: 0;">
+    <h2>{{ honors.title }} <span class="en">{{ honors.en_title | upper }}</span></h2>
+    {% if length == '1page' %}
+    <div class="inline-line">{{ honors.one_page_line }}</div>
+    {% else %}
+    <ul>
+      {% for item in honors['items'] %}
+      <li><b>{{ item.head }}{{ labels.separator }}</b>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+variant_id: jp_delivery
+output_basename: Sample_Logistics
+profile: jp_profile.yaml
+target_role: 業務システム開発リーダー
+summary:
+  - head: 経験領域
+    body: 物流業界向けの在庫管理・出荷システムを中心に、要件定義から運用保守までを経験。現在は**6名**の開発チームを率い、倉庫の稼働を維持しながら基幹システムの刷新を進めている。
+  - head: 強み
+    body: 現場での聞き取りと処理ログの分析を組み合わせて原因を特定し、改善前後の数値を同じ条件で比較する。

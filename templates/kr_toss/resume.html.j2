@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ person.name }} - {{ target_role }}</title>
+<style>
+  {{ font_face_css | safe }}
+
+  :root {
+    --d: {{ density }};
+    --accent: {{ palette.accent }};
+    --accent-tint: {{ palette.spotlight_bg }};
+    --ink: #191F28;
+    --body: #333D4B;
+    --sub: #4E5968;
+    --muted: #6B7684;
+    --faint: #8B95A1;
+    --card: #F9FAFB;
+    --chip: #F2F4F6;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: {{ '13.5mm 15mm 14.5mm 15mm' if length == '2page' else '9.5mm 12.5mm 9.5mm 12.5mm' }};
+    {% if length == '2page' %}
+    @bottom-left {
+      content: {{ (person.name ~ " · " ~ target_role) | tojson }};
+      font-family: "ResumeLatin", "ResumeSans", "Microsoft YaHei", sans-serif;
+      font-size: 7.5pt;
+      color: #8B95A1;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "ResumeLatin", sans-serif;
+      font-size: 7.7pt;
+      color: #6B7684;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    {% endif %}
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--body);
+    background: #FFFFFF;
+    font-family: "ResumeLatin", "ResumeSans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.mode-2page {
+    font-size: calc(9.8pt * var(--d));
+    line-height: calc(1.70 * var(--d));
+  }
+
+  body.mode-1page {
+    font-size: calc(8.75pt * var(--d));
+    line-height: calc(1.50 * var(--d));
+  }
+
+  /* ── Korean Modern Tech Hero (Contextual Lead Intro, NO Context-Free KPI Boxes) ── */
+  .hero {
+    margin-bottom: calc(14pt * var(--d));
+  }
+  body.mode-1page .hero {
+    margin-bottom: calc(9pt * var(--d));
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 8.1pt;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 2.5pt 8.5pt;
+    border-radius: 99pt;
+    margin-bottom: 6pt;
+  }
+  body.mode-1page .hero-tag {
+    font-size: 7.5pt;
+    padding: 1.8pt 7pt;
+    margin-bottom: 4pt;
+  }
+
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .name {
+    font-size: 24pt;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    margin: 0;
+  }
+  body.mode-1page .name {
+    font-size: 20pt;
+  }
+
+  .contacts {
+    text-align: right;
+    font-size: 8.3pt;
+    color: var(--muted);
+    line-height: 1.54;
+  }
+  body.mode-1page .contacts {
+    font-size: 7.6pt;
+    line-height: 1.44;
+  }
+
+  /* Contextual executive lead statement (replaces cryptic KPI cards) */
+  .lead-box {
+    margin-top: calc(9.5pt * var(--d));
+    padding: calc(9pt * var(--d)) 12pt;
+    background: var(--card);
+    border-radius: 7pt;
+    font-size: calc(9.35pt * var(--d));
+    color: var(--body);
+    line-height: calc(1.62 * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page .lead-box {
+    margin-top: calc(6.5pt * var(--d));
+    padding: calc(6pt * var(--d)) 9.5pt;
+    font-size: calc(8.45pt * var(--d));
+    line-height: 1.48;
+  }
+  .lead-box strong.metric {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Optional KPI Cards (OFF by default; only shown if show_kpis: true) */
+  .kpi-cards {
+    display: grid;
+    grid-template-columns: repeat({{ kpis | length }}, 1fr);
+    gap: 7pt;
+    margin-top: calc(9pt * var(--d));
+  }
+  .k-card { background: var(--card); border-radius: 7pt; padding: calc(7pt * var(--d)) 9pt; }
+  .k-val { font-size: 12.2pt; font-weight: 800; color: var(--accent); line-height: 1.2; white-space: nowrap; }
+  .k-lbl { font-size: 7.9pt; font-weight: 700; color: var(--ink); margin-top: 2pt; }
+
+  /* ── Section Titles ── */
+  .sec-title {
+    font-size: 11.2pt;
+    font-weight: 800;
+    color: var(--ink);
+    margin: calc(13.5pt * var(--d)) 0 calc(8pt * var(--d)) 0;
+    display: flex;
+    align-items: center;
+    gap: 6pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page .sec-title {
+    font-size: 9.8pt;
+    margin: calc(8.5pt * var(--d)) 0 calc(5pt * var(--d)) 0;
+  }
+  .sec-title .dot {
+    width: 5.5pt;
+    height: 5.5pt;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .sec-title .en {
+    font-size: 8.0pt;
+    font-weight: 500;
+    color: var(--faint);
+    margin-left: 2pt;
+  }
+
+  /* ── Core Strengths Soft 2x2 Grid ── */
+  .sum-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(8.5pt * var(--d)) 10pt;
+  }
+  body.mode-1page .sum-grid {
+    gap: calc(5.5pt * var(--d)) 8pt;
+  }
+  .sum-card {
+    background: var(--card);
+    border-radius: 6.5pt;
+    padding: calc(7.8pt * var(--d)) 10pt;
+  }
+  body.mode-1page .sum-card {
+    padding: calc(5pt * var(--d)) 8pt;
+  }
+  .sum-h {
+    font-size: calc(9.35pt * var(--d));
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2.5pt;
+  }
+  .sum-p {
+    font-size: calc(8.95pt * var(--d));
+    color: var(--sub);
+    line-height: calc(1.58 * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page .sum-p {
+    font-size: calc(8.2pt * var(--d));
+    line-height: 1.44;
+  }
+
+  /* ── Left-Company / Right-Achievements Product-Doc Layout ── */
+  .exp-row {
+    display: grid;
+    grid-template-columns: 120pt 1fr;
+    gap: 14pt;
+    padding-bottom: calc(11pt * var(--d));
+    margin-bottom: calc(11pt * var(--d));
+    border-bottom: 0.7pt solid var(--chip);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.mode-1page .exp-row {
+    grid-template-columns: 106pt 1fr;
+    gap: 11pt;
+    padding-bottom: calc(6.5pt * var(--d));
+    margin-bottom: calc(6.5pt * var(--d));
+    break-inside: auto;
+  }
+  .exp-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .exp-co { font-size: 10.2pt; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  body.mode-1page .exp-co { font-size: 9.1pt; }
+  .exp-role { font-size: 8.6pt; font-weight: 700; color: var(--accent); margin-top: 2.5pt; line-height: 1.35; }
+  body.mode-1page .exp-role { font-size: 7.9pt; margin-top: 1.5pt; }
+  .exp-date { font-size: 7.9pt; color: var(--faint); margin-top: 3pt; }
+  body.mode-1page .exp-date { font-size: 7.3pt; margin-top: 1.5pt; }
+  .exp-chip {
+    display: inline-block;
+    margin-top: 5.5pt;
+    font-size: 7.2pt;
+    line-height: 1.38;
+    color: var(--sub);
+    background: var(--chip);
+    padding: 2.5pt 6pt;
+    border-radius: 4pt;
+  }
+  body.mode-1page .exp-chip { display: none; }
+
+  .proj-block { margin-bottom: calc(6.8pt * var(--d)); }
+  body.mode-1page .proj-block { margin-bottom: calc(3.8pt * var(--d)); }
+  .proj-block:last-child { margin-bottom: 0; }
+
+  .proj-h {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: calc(9.6pt * var(--d));
+    margin-bottom: 2pt;
+  }
+  body.mode-1page .proj-h {
+    font-size: calc(8.6pt * var(--d));
+    margin-bottom: 1pt;
+  }
+
+  .proj-p {
+    color: var(--sub);
+    font-size: calc(9.25pt * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page .proj-p {
+    font-size: calc(8.35pt * var(--d));
+  }
+
+  b, strong.metric { font-weight: 700; color: var(--ink); }
+
+  .spot-card {
+    background: var(--card);
+    border-radius: 7pt;
+    padding: calc(8.5pt * var(--d)) 11pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.mode-1page .spot-card {
+    padding: calc(5.5pt * var(--d)) 9pt;
+  }
+
+  .honor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .inline-card {
+    background: var(--card);
+    border-radius: 6.5pt;
+    padding: calc(5.5pt * var(--d)) 9pt;
+    font-size: calc(8.2pt * var(--d));
+    color: var(--sub);
+  }
+  /* Keep short CJK fragments with the preceding line in Chromium print. */
+  .proj-p, .sum-p, .exp-chip {
+    text-wrap: balance;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  body { overflow-wrap: anywhere; }
+  .name, .target, .kpi-val, .k-val, .kpi-v { white-space: normal; }
+  .header-right, .contact-grid, .contacts { max-width: 52%; }
+  html:lang(ko) body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; word-break: keep-all; }
+  html:lang(ja) body { font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; }
+  html:is(:lang(en), :lang(pt)) :is(.en, .section-en) { display: none; }
+  html:lang(en) .name, html:lang(pt) .name { letter-spacing: .02em; }
+  html:lang(en) li, html:lang(pt) li { text-wrap: pretty; }
+</style>
+</head>
+<body class="mode-{{ length }}">
+
+  <header class="hero">
+    <div class="hero-row">
+      <div><h1 class="name">{{ person.name }}</h1>
+        <div class="hero-tag" style="margin:5pt 0 0">{{ [target_role, person.experience_years] | select | join(' · ') }}</div></div>
+      <div class="contacts">
+        {{ [person.phone, person.location, person.age, person.website] | select | join(' · ') }}<br>
+        {{ [person.email, person.education.summary if education_position == 'header' and person.education else ''] | select | join(' · ') }}
+      </div>
+    </div>
+
+    {% if lead_intro %}
+    <div class="lead-box">{{ lead_intro | safe }}</div>
+    {% endif %}
+
+    {% if show_kpis and kpis %}
+    <div class="kpi-cards">
+      {% for k in kpis %}
+      <div class="k-card">
+        <div class="k-val">{{ k.value }}{{ k.unit }}</div>
+        <div class="k-lbl">{{ k.label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </header>
+
+  {% if summary %}
+  <div class="sec-title" style="margin-top: 0;"><span class="dot"></span>{{ labels.summary }} <span class="en">Core Strengths</span></div>
+  <div class="sum-grid">
+    {% for item in summary %}
+    <div class="sum-card">
+      <div class="sum-h">{{ item.head }}</div>
+      <div class="sum-p">{{ item.body | safe }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="sec-title"><span class="dot"></span>{{ labels.experience }} <span class="en">Work Experience</span></div>
+  {% for role in roles %}
+  <div class="exp-row">
+    <div>
+      <div class="exp-co">{{ role.company }}</div>
+      <div class="exp-role">{{ role.title }}</div>
+      <div class="exp-date">{{ role.period }}</div>
+      {% if role.scope_tag %}<div class="exp-chip">{{ role.scope_tag }}</div>{% endif %}
+    </div>
+    <div>
+      {% for b in role.bullets %}
+      <div class="proj-block">
+        <div class="proj-h">{{ b.head }}</div>
+        <div class="proj-p">{{ b.body | safe }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if spotlight.enabled and spotlight.bullets %}
+  <div class="sec-title"><span class="dot"></span>{{ spotlight.title }} <span class="en">{{ spotlight.en_title }}</span></div>
+  <div class="spot-card">
+    {% for item in spotlight.bullets %}
+    <div class="proj-block">
+      <div class="proj-h">{{ item.head }}</div>
+      <div class="proj-p">{{ item.body | safe }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if education_position == 'bottom' and person.education %}
+  <div class="sec-title"><span class="dot"></span>{{ labels.education }} <span class="en">Education</span></div>
+  <div class="inline-card">{{ person.education.summary }}</div>
+  {% endif %}
+
+  {% if honors.enabled %}
+  <div class="sec-title"><span class="dot"></span>{{ honors.title }} <span class="en">{{ honors.en_title }}</span></div>
+  {% if length == '1page' %}
+  <div class="inline-card">{{ honors.one_page_line }}</div>
+  {% else %}
+  <div class="honor-grid">
+    {% for item in honors['items'] %}
+    <div class="sum-card">
+      <div class="sum-h">{{ item.head }}</div>
+      <div class="sum-p">{{ item.body | safe }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+</body>
+</html>

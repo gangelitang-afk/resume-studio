@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ person.name }} - {{ target_role }}</title>
+<style>
+  {{ font_face_css | safe }}
+
+  :root {
+    --d: {{ density }};
+    --ink: #111827;
+    --ink-body: #27272A;
+    --ink-muted: #52525B;
+    --ink-faint: #71717A;
+    --accent: {{ palette.accent }};
+    --accent-soft: {{ palette.accent_soft }};
+    --line: #CBD5E1;
+    --line-light: #E2E8F0;
+    --surface: {{ palette.surface }};
+    --spotlight-bg: {{ palette.spotlight_bg }};
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: {{ '13.5mm 15mm 14.5mm 15mm' if length == '2page' else '10mm 13mm 10mm 13mm' }};
+    {% if length == '2page' %}
+    @bottom-left {
+      content: {{ (person.name ~ " · " ~ target_role) | tojson }};
+      font-family: "ResumeLatin", "ResumeSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 7.6pt;
+      color: #94A3B8;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "ResumeLatin", "ResumeSans", sans-serif;
+      font-size: 7.8pt;
+      color: #64748B;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    {% endif %}
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink-body);
+    font-family: "ResumeLatin", "ResumeSans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+    background: #FFFFFF;
+  }
+
+  body.mode-2page {
+    font-size: calc(9.95pt * var(--d));
+    line-height: calc(1.70 * var(--d));
+  }
+
+  body.mode-1page {
+    font-size: calc(9.0pt * var(--d));
+    line-height: calc(1.55 * var(--d));
+  }
+
+  /* ── Header: Asymmetric Two-Column Executive Masthead ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: calc(9.5pt * var(--d));
+    border-bottom: 1.8pt solid var(--accent);
+    margin-bottom: calc(10.5pt * var(--d));
+  }
+  body.mode-1page .header {
+    padding-bottom: calc(6.5pt * var(--d));
+    margin-bottom: calc(7.5pt * var(--d));
+  }
+
+  .header-left {
+    flex: 1 1 auto;
+    padding-right: 12pt;
+  }
+
+  .name {
+    font-size: 21.5pt;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    margin: 0 0 3.5pt 0;
+  }
+  body.mode-1page .name {
+    font-size: 18.5pt;
+    margin-bottom: 2pt;
+  }
+
+  .target {
+    font-size: 10.8pt;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0;
+    line-height: 1.3;
+  }
+  body.mode-1page .target {
+    font-size: 9.6pt;
+  }
+
+  .header-right {
+    flex: 0 0 auto;
+    text-align: right;
+    font-size: 8.4pt;
+    line-height: 1.54;
+    color: var(--ink-muted);
+  }
+  body.mode-1page .header-right {
+    font-size: 7.8pt;
+    line-height: 1.44;
+  }
+
+  .meta-line {
+    white-space: normal;
+  }
+  .meta-sep {
+    color: #CBD5E1;
+    margin: 0 4.5pt;
+  }
+
+  /* ── Horizontal Metric Rule Bar (Optional) ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat({{ kpis | length }}, 1fr);
+    border-top: 0.6pt solid var(--line-light);
+    border-bottom: 0.9pt solid var(--line);
+    background: var(--surface);
+    padding: calc(8pt * var(--d)) 2pt;
+    margin-bottom: calc(14pt * var(--d));
+  }
+  body.mode-1page .kpi-strip {
+    padding: calc(5.5pt * var(--d)) 2pt;
+    margin-bottom: calc(9.5pt * var(--d));
+  }
+
+  .kpi-item {
+    padding: 0 8pt;
+    border-right: 0.7pt solid var(--line-light);
+  }
+  .kpi-item:last-child {
+    border-right: none;
+  }
+
+  .kpi-val {
+    font-size: 12.6pt;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  body.mode-1page .kpi-val {
+    font-size: 11.0pt;
+  }
+
+  .kpi-unit {
+    font-size: 8.0pt;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 1.5pt;
+  }
+
+  .kpi-label {
+    font-size: 8.2pt;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2pt;
+    line-height: 1.25;
+  }
+  body.mode-1page .kpi-label {
+    font-size: 7.5pt;
+  }
+
+  .kpi-sub {
+    font-size: 6.5pt;
+    color: var(--ink-faint);
+    margin-top: 1.8pt;
+    line-height: 1.25;
+  }
+  body.mode-1page .kpi-sub {
+    display: none;
+  }
+
+  /* ── Section Headings ── */
+  .section {
+    margin-bottom: calc(13.5pt * var(--d));
+  }
+  body.mode-1page .section {
+    margin-bottom: calc(8.8pt * var(--d));
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6pt;
+    margin: 0 0 calc(8.2pt * var(--d)) 0;
+    padding-left: 7.5pt;
+    border-left: 2.8pt solid var(--accent);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page .section-head {
+    margin-bottom: calc(5pt * var(--d));
+    padding-left: 6.5pt;
+    border-left-width: 2.4pt;
+  }
+
+  .section-title {
+    font-size: 10.9pt;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  body.mode-1page .section-title {
+    font-size: 9.7pt;
+  }
+
+  .section-en {
+    font-size: 7.7pt;
+    font-weight: 400;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  body.mode-1page .section-en {
+    font-size: 7.1pt;
+  }
+
+  .section-rule {
+    flex: 1;
+    height: 0.7pt;
+    background: var(--line-light);
+    transform: translateY(-2.5pt);
+  }
+
+  /* ── Bullets & Typography ── */
+  ul.bullets {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul.bullets li {
+    position: relative;
+    padding-left: 11pt;
+    margin-bottom: calc(6.5pt * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page ul.bullets li {
+    padding-left: 9.5pt;
+    margin-bottom: calc(3.8pt * var(--d));
+  }
+  ul.bullets li:last-child {
+    margin-bottom: 0;
+  }
+
+  ul.bullets li::before {
+    content: "";
+    position: absolute;
+    left: 1.5pt;
+    top: 0.64em;
+    width: 3.2pt;
+    height: 3.2pt;
+    border-radius: 50%;
+    background: var(--accent-soft);
+  }
+  body.mode-1page ul.bullets li::before {
+    width: 2.7pt;
+    height: 2.7pt;
+    top: 0.61em;
+  }
+
+  .b-head {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  strong.metric {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── Work Experience Roles ── */
+  .role {
+    margin-bottom: calc(11.2pt * var(--d));
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.mode-1page .role {
+    margin-bottom: calc(7.2pt * var(--d));
+    break-inside: auto;
+  }
+  .role:last-child {
+    margin-bottom: 0;
+  }
+
+  .role-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 2.8pt;
+    margin-bottom: calc(5.2pt * var(--d));
+    border-bottom: 0.7pt solid var(--line-light);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page .role-head {
+    padding-bottom: 2pt;
+    margin-bottom: calc(3.2pt * var(--d));
+  }
+
+  .role-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1pt;
+  }
+
+  .role-title {
+    font-size: calc(10.1pt * var(--d));
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  body.mode-1page .role-title {
+    font-size: calc(8.95pt * var(--d));
+  }
+
+  .role-scope {
+    font-size: 7.6pt;
+    color: var(--ink-faint);
+    line-height: 1.25;
+  }
+  body.mode-1page .role-scope {
+    display: none;
+  }
+
+  .role-sep {
+    color: #94A3B8;
+    font-weight: 400;
+    margin: 0 5pt;
+  }
+
+  .role-date {
+    font-size: 8.6pt;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    margin-left: 10pt;
+  }
+  body.mode-1page .role-date {
+    font-size: 7.8pt;
+  }
+
+  /* ── Pluggable Spotlight Quiet Box ── */
+  .spotlight-box {
+    background: var(--spotlight-bg);
+    border-left: 2.5pt solid var(--accent-soft);
+    padding: calc(7.5pt * var(--d)) 11pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.mode-1page .spotlight-box {
+    padding: calc(5pt * var(--d)) 9pt;
+  }
+
+  .inline-footer-line {
+    font-size: calc(8.4pt * var(--d));
+    color: var(--ink-body);
+    line-height: 1.5;
+  }
+  /* Keep short CJK fragments with the preceding line in Chromium print. */
+  li {
+    text-wrap: balance;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  body { overflow-wrap: anywhere; }
+  .name, .target, .kpi-val, .k-val, .kpi-v { white-space: normal; }
+  .header-right, .contact-grid, .contacts { max-width: 52%; }
+  html:lang(ko) body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; word-break: keep-all; }
+  html:lang(ja) body { font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; }
+  html:is(:lang(en), :lang(pt)) :is(.en, .section-en) { display: none; }
+  html:lang(en) .name, html:lang(pt) .name { letter-spacing: .02em; }
+  html:lang(en) li, html:lang(pt) li { text-wrap: pretty; }
+</style>
+</head>
+<body class="mode-{{ length }}">
+
+  <header class="header">
+    <div class="header-left">
+      <h1 class="name">{{ person.name }}</h1>
+      <div class="target">{{ target_role }}</div>
+    </div>
+    <div class="header-right">
+      <div class="meta-line">
+        {{ [person.phone, person.email, person.location] | select | join('  |  ') }}
+      </div>
+      <div class="meta-line">
+        {% if person.age %}{{ person.age }}<span class="meta-sep">|</span>{% endif %}{{ person.experience_years }}{% if person.website %}<span class="meta-sep">|</span>{{ person.website }}{% endif %}
+      </div>
+      {% if education_position == 'header' and person.education %}
+      <div class="meta-line">{{ person.education.summary }}</div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if show_kpis and kpis %}
+  <section class="kpi-strip" aria-label="KPIs">
+    {% for k in kpis %}
+    <div class="kpi-item">
+      <div class="kpi-val">{{ k.value }}<span class="kpi-unit">{{ k.unit }}</span></div>
+      <div class="kpi-label">{{ k.label }}</div>
+      {% if k.sublabel %}<div class="kpi-sub">{{ k.sublabel }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if summary %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">{{ labels.summary }}</span>
+      <span class="section-en">EXECUTIVE SUMMARY</span>
+      <span class="section-rule"></span>
+    </div>
+    <ul class="bullets">
+      {% for item in summary %}
+      <li><span class="b-head">{{ item.head }}{{ labels.separator }}</span>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">{{ labels.experience }}</span>
+      <span class="section-en">PROFESSIONAL EXPERIENCE</span>
+      <span class="section-rule"></span>
+    </div>
+    {% for role in roles %}
+    <div class="role">
+      <div class="role-head">
+        <div class="role-title-wrap">
+          <div class="role-title">{{ role.company }}<span class="role-sep">|</span>{{ role.title }}</div>
+          {% if role.scope_tag %}
+          <div class="role-scope">{{ role.scope_tag }}</div>
+          {% endif %}
+        </div>
+        <div class="role-date">{{ role.period }}</div>
+      </div>
+      <ul class="bullets">
+        {% for b in role.bullets %}
+        <li><span class="b-head">{{ b.head }}{{ labels.separator }}</span>{{ b.body | safe }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% if spotlight.enabled and spotlight.bullets %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">{{ spotlight.title }}</span>
+      <span class="section-en">{{ spotlight.en_title | upper }}</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="spotlight-box">
+      <ul class="bullets">
+        {% for item in spotlight.bullets %}
+        <li><span class="b-head">{{ item.head }}{{ labels.separator }}</span>{{ item.body | safe }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if education_position == 'bottom' and person.education %}
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">{{ labels.education }}</span>
+      <span class="section-en">EDUCATION</span>
+      <span class="section-rule"></span>
+    </div>
+    <div class="inline-footer-line">{{ person.education.summary }}</div>
+  </section>
+  {% endif %}
+
+  {% if honors.enabled %}
+  <section class="section" style="margin-bottom: 0;">
+    <div class="section-head">
+      <span class="section-title">{{ honors.title }}</span>
+      <span class="section-en">{{ honors.en_title | upper }}</span>
+      <span class="section-rule"></span>
+    </div>
+    {% if length == '1page' %}
+    <div class="inline-footer-line">{{ honors.one_page_line }}</div>
+    {% else %}
+    <ul class="bullets">
+      {% for item in honors['items'] %}
+      <li><span class="b-head">{{ item.head }}{{ labels.separator }}</span>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+</body>
+</html>

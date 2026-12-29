@@ -1,0 +1,123 @@
+# 100% 虚构脱敏示例母库（仅用于验证 Resume Studio Skill 通用性）
+schema_version: "2.0"
+
+person:
+  name: "示例候选人"
+  age: ""
+  location: "上海市"
+  experience_years: "8年企业服务与数字化运营经验"
+  education:
+    school: "示例理工大学"
+    major: "信息管理与信息系统"
+    degree: "学士"
+    period: "2014.09 - 2018.06"
+    summary: "示例理工大学 · 信息管理与信息系统学士 (2014.09 - 2018.06)"
+
+layout:
+  show_kpis: true
+  education_position: "header"
+
+kpi_bank:
+  arr_managed:
+    value: "3.2亿"
+    unit: "/年"
+    label: "管理客户年经常性收入"
+    sublabel: "覆盖420+中大型企业客户"
+    code: "REVENUE SCOPE"
+  ndr_rate:
+    value: "118%"
+    unit: ""
+    label: "核心客群净留存率"
+    sublabel: "续约率由84%提升至93%"
+    code: "NET RETENTION"
+  cycle_cut:
+    value: "21→9天"
+    unit: ""
+    label: "标准交付周期压减"
+    sublabel: "自动化实施工具降耗57%"
+    code: "DELIVERY SPEED"
+  team_size:
+    value: "15人"
+    unit: "直管"
+    label: "客户成功与实施团队"
+    sublabel: "华东/华南双区矩阵协同"
+    code: "TEAM SPAN"
+
+roles:
+  - id: "cloud_director_2023"
+    company: "示例云科（上海）"
+    title: "企业交付与客户成功总监"
+    period: "2023.03 - 至今"
+    scope_tag: "直管15人 · 服务3.2亿ARR客户盘 · 交付周期由21天压至9天"
+    bullets:
+      - id: "ndr_and_org"
+        head: "客户留存"
+        body: "直管**15人**实施与客户成功团队，统筹华东与华南共420+中大型企业客户（年服务ARR约**3.2亿元**）；建立客户健康度预警与季度高管业务复盘机制，推动核心客群年度续约率由84%提升至**93%**，净金额留存率（NDR）达到**118%**。"
+        one_page_body: "直管**15人**，服务420余家企业。上线健康度预警后，2025年续约率从84%升至**93%**，净收入留存率达**118%**。"
+      - id: "delivery_automation"
+        head: "实施周期"
+        body: "针对中大型客户定制需求分散、交付延期率高痛点，联合研发团队拆分18个高频实施模块并上线自动化配置脚本；将标准项目从签约到上线的交付周期由**21天压缩至9天**（降幅**57%**），人均并发承接项目数提升1.6倍。"
+        one_page_body: "联合研发模块化拆解实施流程并上线自动化脚本，标准交付周期由**21天压至9天（降57%）**，人均并发项目提升1.6倍。"
+      - id: "commercial_upsell"
+        head: "模块增购"
+        body: "梳理头部客户共性诉求反哺产品路线图，推动数据分析与权限审计2个高毛利增值模块商业化落地，2025年带动老客户增购收入新增**4,600万元**。"
+        one_page_body: "根据大客户反馈推出数据分析和权限审计两个付费模块，2025年老客户增购金额达**4,600万元**。"
+
+  - id: "saas_lead_2020"
+    company: "示例云科（上海）"
+    title: "高级客户成功经理"
+    period: "2020.06 - 2023.02"
+    scope_tag: "直管4人 · 负责金融与制造核心大客户"
+    bullets:
+      - id: "key_account_turnaround"
+        head: "客户挽回与服务规范"
+        body: "直管**4人**服务金融与先进制造行业80家头部客户，主导挽回6家高风险流失大客（挽回年费**1,800万元**）；沉淀《大客户90天上线手册》与SLA响应分级规范，在全公司推广复用。"
+        one_page_body: "直管**4人**服务80家头部大客，挽回6家流失风险较高的客户（**1,800万元**），沉淀《90天上线手册》全司推广。"
+      - id: "renewal_ops"
+        head: "续约预测模型与回款周期优化"
+        body: "搭建提前120天续约漏斗与使用率看板，联合财务优化阶段验收与开票衔接，将大客户平均回款周期由68天缩短至**41天**。"
+        one_page_body: "搭建提前120天续约漏斗看板，推动大客户平均回款周期由68天缩短至**41天**。"
+
+  - id: "erp_consultant_2018"
+    company: "示例信息科技"
+    title: "实施顾问 / 项目经理"
+    period: "2018.07 - 2020.05"
+    scope_tag: "独立交付12个中大型ERP与数据分析项目"
+    bullets:
+      - id: "erp_delivery"
+        head: "系统切换与上线"
+        body: "独立担任12个制造与零售企业ERP及BI报表项目经理，负责需求调研、历史数据清洗迁移与关键用户培训，保持**100%**按期验收交付。"
+        one_page_body: "独立交付12个中大型ERP与BI项目，负责需求蓝图与数据迁移，保持**100%**按期验收。"
+
+spotlight:
+  enabled: true
+  title: "代表专题与数字化工具实践"
+  en_title: "Spotlight & Tooling"
+  common_items:
+    - head: "AI 驱动的客户工单与风险归因实践"
+      body: "利用Python与主流大模型接口搭建轻量工单聚类脚本，每周自动归类2,000+条客户工单并识别高频卡点与流失预警信号，将月度复盘数据整理耗时由2人天压缩至**1.5小时**，直接支撑产研迭代排期。"
+      one_page_body: "用Python+大模型搭建工单自动聚类与流失预警脚本，每周处理2,000+工单，月度复盘耗时由2人天压至**1.5小时**。"
+
+honors:
+  enabled: true
+  title: "荣誉与专业认证"
+  en_title: "Honors & Certifications"
+  items_default:
+    - head: "公司荣誉与认证"
+      body: "2024年示例云科年度最佳管理者、2022年客户口碑金奖；持有PMP项目管理专业人士认证。"
+  one_page_line_default: "2024年度最佳管理者 · 2022客户口碑金奖 · PMP项目管理专业人士认证"
+
+guardrails:
+  forbidden_terms:
+    - "雅思"
+    - "IELTS"
+    - "海归"
+  required_terms_2page:
+    - "企业交付与客户成功总监"
+    - "2023.03 - 至今"
+    - "15人"
+    - "118%"
+  required_terms_1page:
+    - "企业交付与客户成功总监"
+    - "15人"
+    - "118%"

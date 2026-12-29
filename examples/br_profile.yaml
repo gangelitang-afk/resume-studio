@@ -1,0 +1,58 @@
+# Exemplo fictício para o Brasil
+locale: pt-BR
+person:
+  name: "Perfil Exemplo"
+  location: Curitiba, PR
+  experience_years: 8 anos em operações digitais
+  education:
+    summary: Engenharia de Produção · Faculdade Exemplo do Sul · 2018
+kpi_bank:
+  orders: {value: "48 mil", label: Pedidos por mês, code: VOLUME, sublabel: Média de 2025}
+  ontime: {value: "96%", label: Entregas no prazo, code: PRAZO, sublabel: "Antes da revisão, 89%"}
+  cost: {value: "−18%", label: Custo por pedido, code: CUSTO, sublabel: 2025 frente a 2024}
+  staff: {value: "12", label: Pessoas na equipe, code: GESTÃO, sublabel: Liderança direta}
+roles:
+  - id: ops
+    company: Exemplo Entregas
+    title: Gerente de Operações
+    period: mar. 2023 – atual
+    scope_tag: Distribuição urbana e atendimento pós-venda
+    bullets:
+      - id: dispatch
+        head: Expedição
+        body: Redesenhei os horários de coleta com três transportadoras. Entre janeiro e junho de 2025, a parcela de pedidos entregues no prazo passou de **89% para 96%**.
+      - id: cost
+        head: Frete
+        body: Agrupei rotas por faixa de CEP e renegociei as tarifas por região. Em 2025, o custo médio por pedido caiu **18%** em relação a 2024, sem reduzir a cobertura.
+      - id: team
+        head: Liderança
+        body: Organizei a escala de **12 pessoas** em dois turnos e criei uma rotina de troca de plantão. O acúmulo de chamados caiu pela metade no segundo semestre de 2025.
+  - id: planning
+    company: Exemplo Entregas
+    title: Coordenação de Planejamento
+    period: jun. 2020 – fev. 2023
+    scope_tag: Demanda e capacidade
+    bullets:
+      - id: capacity
+        head: Planejamento
+        body: Cruzei o calendário de campanhas com o histórico de vendas. Na Black Friday de 2022, o erro de previsão caiu de **22% para 11%** frente à edição anterior.
+      - id: partners
+        head: Fornecedores
+        body: Implantei uma revisão mensal dos níveis de serviço com cinco parceiros. O prazo médio de resposta a ocorrências passou de **36 para 14 horas** em 2022.
+  - id: inventory
+    company: Armazém Modelo
+    title: Analista de Logística
+    period: jul. 2018 – maio 2020
+    bullets:
+      - id: stocks
+        head: Estoque
+        body: Priorizei a contagem de itens com maior giro e automatizei a conciliação diária em SQL. A acurácia do inventário chegou a **99%** em dezembro de 2019.
+spotlight:
+  title: Projetos de melhoria contínua
+  common_items:
+    - head: Painel de exceções
+      body: Liguei os eventos de rastreio aos chamados de atendimento no Power BI. A equipe passou a identificar pedidos em risco antes de o cliente solicitar ajuda.
+    - head: Formação de líderes
+      body: Criei uma trilha de acompanhamento em campo. Em 2025, dois analistas assumiram a coordenação de turnos durante os períodos de pico.
+guardrails:
+  required_terms: ["96%", "Gerente de Operações"]

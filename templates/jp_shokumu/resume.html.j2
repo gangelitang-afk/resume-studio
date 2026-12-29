@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ '職務経歴書' if locale == 'ja' else '职务经历书' }} - {{ person.name }}</title>
+<style>
+  {{ font_face_css | safe }}
+
+  :root {
+    --d: {{ density }};
+    --ink: #111827;
+    --body: #1F2937;
+    --muted: #4B5563;
+    --accent: {{ palette.accent }};
+    --th-bg: #F3F4F6;
+    --border: #9CA3AF;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: {{ '13mm 13.5mm 14.5mm 13.5mm' if length == '2page' else '9.5mm 12mm 9.5mm 12mm' }};
+    {% if length == '2page' %}
+    @bottom-left {
+      content: {{ (("職務経歴書 · " if locale == "ja" else "职务经历书 · ") ~ person.name ~ "（" ~ target_role ~ "）") | tojson }};
+      font-family: "ResumeLatin", "ResumeSans", "Microsoft YaHei", sans-serif;
+      font-size: 7.4pt;
+      color: #6B7280;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: "ResumeLatin", sans-serif;
+      font-size: 7.6pt;
+      color: #4B5563;
+      vertical-align: top;
+      padding-top: 4pt;
+    }
+    {% endif %}
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--body);
+    background: #FFFFFF;
+    font-family: "ResumeLatin", "ResumeSans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.mode-2page {
+    font-size: calc(9.05pt * var(--d));
+    line-height: calc(1.56 * var(--d));
+  }
+
+  body.mode-1page {
+    font-size: calc(8.2pt * var(--d));
+    line-height: calc(1.45 * var(--d));
+  }
+
+  /* ── Shokumu-Keirekisho Masthead ── */
+  .doc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1.6pt solid var(--ink);
+    padding-bottom: calc(6.5pt * var(--d));
+    margin-bottom: calc(10.5pt * var(--d));
+  }
+  body.mode-1page .doc-top {
+    padding-bottom: 4.5pt;
+    margin-bottom: 6.5pt;
+  }
+
+  .doc-title {
+    font-family: "ResumeSerif", "Songti SC", "SimSun", serif;
+    font-size: 17.5pt;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--ink);
+    line-height: 1.15;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-right: 12pt;
+  }
+  body.mode-1page .doc-title {
+    font-size: 15.5pt;
+  }
+
+  .doc-meta {
+    text-align: right;
+    font-size: 8.1pt;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+  body.mode-1page .doc-meta {
+    font-size: 7.5pt;
+    line-height: 1.4;
+  }
+  .doc-meta b { color: var(--ink); font-size: 9pt; }
+
+  .sec-h {
+    font-size: 9.6pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: calc(9pt * var(--d)) 0 calc(4.5pt * var(--d)) 0;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 5pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.mode-1page .sec-h {
+    font-size: 8.9pt;
+    margin: calc(6.5pt * var(--d)) 0 calc(3.5pt * var(--d)) 0;
+  }
+  .sec-h::before {
+    content: "■";
+    font-size: 7pt;
+    color: var(--accent);
+  }
+
+  .summary-box {
+    border: 0.65pt solid var(--border);
+    padding: calc(6pt * var(--d)) 9pt;
+    background: #FAFAFA;
+  }
+  body.mode-1page .summary-box {
+    padding: calc(4.8pt * var(--d)) 8pt;
+  }
+  .summary-box ul { margin: 0; padding-left: 11.5pt; }
+  .summary-box li { margin-bottom: calc(4.2pt * var(--d)); text-align: left; text-justify: inter-ideograph; }
+  body.mode-1page .summary-box li { margin-bottom: calc(2.4pt * var(--d)); }
+  .summary-box li:last-child { margin-bottom: 0; }
+
+  /* ── Precision Japanese Grid Tables ── */
+  table.jp-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(8.75pt * var(--d));
+  }
+  body.mode-1page table.jp-grid {
+    font-size: calc(8.05pt * var(--d));
+  }
+
+  table.jp-grid th, table.jp-grid td {
+    border: 0.65pt solid var(--border);
+    padding: calc(4.5pt * var(--d)) 6.5pt;
+    vertical-align: top;
+  }
+  body.mode-1page table.jp-grid th, body.mode-1page table.jp-grid td {
+    padding: calc(3.5pt * var(--d)) 5.5pt;
+  }
+
+  table.jp-grid th {
+    background: var(--th-bg);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    white-space: normal;
+  }
+  table.jp-grid tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .td-period { width: 84pt; color: #374151; font-size: 8.2pt; }
+  body.mode-1page .td-period { width: 74pt; font-size: 7.5pt; }
+  .td-sub { color: var(--muted); font-size: 7.8pt; margin-top: 2.5pt; line-height: 1.38; }
+  body.mode-1page .td-sub { font-size: 7.2pt; margin-top: 1.5pt; }
+  .td-res { width: 132pt; font-size: calc(8.35pt * var(--d)); background: #FCFCFD; }
+  body.mode-1page .td-res { width: 118pt; font-size: calc(7.6pt * var(--d)); }
+
+  ul.jp-list { margin: 0; padding-left: 11pt; }
+  ul.jp-list li {
+    margin-bottom: calc(3.4pt * var(--d));
+    text-align: left;
+    text-justify: inter-ideograph;
+  }
+  body.mode-1page ul.jp-list li { margin-bottom: calc(2.4pt * var(--d)); }
+  ul.jp-list li:last-child { margin-bottom: 0; }
+
+  b, strong.metric { font-weight: 700; color: var(--ink); }
+
+  .two-col-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(9.1pt * var(--d));
+  }
+  body.mode-1page .two-col-tbl {
+    font-size: calc(8.05pt * var(--d));
+  }
+  .two-col-tbl th, .two-col-tbl td {
+    border: 0.65pt solid var(--border);
+    padding: calc(6pt * var(--d)) 8pt;
+    vertical-align: top;
+  }
+  body.mode-1page .two-col-tbl th, body.mode-1page .two-col-tbl td {
+    padding: calc(3.6pt * var(--d)) 6pt;
+  }
+  .two-col-tbl th {
+    width: 102pt;
+    background: var(--th-bg);
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+  }
+  .two-col-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+  /* Keep short CJK fragments with the preceding line in Chromium print. */
+  li, .td-sub, td, th {
+    text-wrap: balance;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .td-sub div { text-wrap: balance; }
+  .td-res li { text-align: left; }
+  body.mode-2page .jp-list li { line-height: 1.65; }
+  body.mode-2page .two-col-tbl td {
+    padding: 20pt 10pt;
+    line-height: 1.9;
+    font-size: calc(9.7pt * var(--d));
+  }
+  body { overflow-wrap: anywhere; }
+  .name, .target, .kpi-val, .k-val, .kpi-v { white-space: normal; }
+  .header-right, .contact-grid, .contacts { max-width: 52%; }
+  html:lang(ko) body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif; word-break: keep-all; }
+  html:lang(ja) body { font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; }
+  html:is(:lang(en), :lang(pt)) :is(.en, .section-en) { display: none; }
+  html:lang(en) .name, html:lang(pt) .name { letter-spacing: .02em; }
+  html:lang(en) li, html:lang(pt) li { text-wrap: pretty; }
+  html:lang(ja) .doc-title { font-family: "Yu Mincho", "Noto Serif CJK JP", serif; }
+</style>
+</head>
+<body class="mode-{{ length }}">
+
+  <header class="doc-top">
+    <div class="doc-title">{{ '職務経歴書' if locale == 'ja' else '职 务 经 历 书' }}</div>
+    <div class="doc-meta">
+      {{ generated_month }} {{ '現在' if locale == 'ja' else '编制' }}<br>
+      {{ '氏名' if locale == 'ja' else '姓名' }}：<b>{{ person.name }}</b>{% if person.age %}（{{ person.age }}）{% endif %}　｜　{{ '希望職種' if locale == 'ja' else '应聘' }}：<b>{{ target_role }}</b><br>
+      {{ [person.phone, person.email, person.location, person.website] | select | join('　｜　') }}
+    </div>
+  </header>
+
+  {% if summary %}
+  <div class="sec-h" style="margin-top: 0;">{{ '職務要約' if locale == 'ja' else '职务要约（核心胜任力）' }}</div>
+  <div class="summary-box">
+    <ul>
+      {% for item in summary %}
+      <li><b>{{ item.head }}{{ labels.separator }}</b>{{ item.body | safe }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if length == '2page' %}
+  <div class="sec-h">{{ '職歴一覧' if locale == 'ja' else '基本履历与组织跨度一览' }}</div>
+  <table class="jp-grid">
+    <thead>
+      <tr>
+        <th style="width:84pt;">{{ '在籍期間' if locale == 'ja' else '在职期间' }}</th>
+        <th style="width:136pt;">{{ '勤務先・役職' if locale == 'ja' else '公司与标准职级' }}</th>
+        <th>{{ '担当領域・チーム規模' if locale == 'ja' else '管理跨度与核心管辖范围' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for role in roles %}
+      <tr>
+        <td class="td-period">{{ role.period }}</td>
+        <td><b>{{ role.company }}</b><div class="td-sub">{{ role.title }}</div></td>
+        <td>{{ role.scope_tag or role.overview_summary }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="sec-h">{{ '職務経歴・主な実績' if locale == 'ja' else '职务实绩明细（业务课题 · 推进措施 · 可核验成果）' }}</div>
+  <table class="jp-grid">
+    <thead>
+      <tr>
+        <th style="width:84pt;">{{ '期間・所属' if locale == 'ja' else '阶段与角色' }}</th>
+        <th>{{ '課題と取り組み' if locale == 'ja' else '核心业务课题与推进措施' }}</th>
+        <th style="width:132pt;">{{ '主な成果' if locale == 'ja' else '核心可核验成果' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for role in roles %}
+      <tr>
+        <td class="td-period">
+          <b>{{ role.period }}</b>
+          <div class="td-sub">{{ role.company }}<div>{{ role.title }}</div></div>
+        </td>
+        <td>
+          <ul class="jp-list">
+            {% for b in role.bullets %}
+            <li><b>{{ b.head }}{{ labels.separator }}</b>{{ b.body | safe }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+        <td class="td-res">
+          <ul class="jp-list">
+            {% for m in role.outcomes %}
+            <li>{{ m | safe }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="sec-h">{% if spotlight.enabled %}{{ spotlight.title }} · {% endif %}{{ '基本情報' if locale == 'ja' else '基础信息' }}</div>
+  <table class="two-col-tbl">
+    {% if spotlight.enabled and spotlight.bullets %}
+      {% for item in spotlight.bullets %}
+      <tr>
+        <th>{{ item.head }}</th>
+        <td style="text-align:left;">{{ item.body | safe }}</td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+    {% if person.education %}
+    <tr>
+      <th>{{ '最終学歴' if locale == 'ja' else '最终学历' }}</th>
+      <td>{{ person.education.summary }}</td>
+    </tr>
+    {% endif %}
+    {% if honors.enabled %}
+      {% if length == '1page' %}
+      <tr>
+        <th>{{ honors.title }}</th>
+        <td>{{ honors.one_page_line }}</td>
+      </tr>
+      {% else %}
+        {% for item in honors['items'] %}
+        <tr>
+          <th>{{ item.head }}</th>
+          <td>{{ item.body | safe }}</td>
+        </tr>
+        {% endfor %}
+      {% endif %}
+    {% endif %}
+  </table>
+
+</body>
+</html>
